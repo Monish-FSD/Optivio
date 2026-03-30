@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: optivio-backend
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/optiviodb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # ─── Gmail SMTP Configuration ─────────────────────────────────────────────
+  # STEP 1: Enable 2-Step Verification at:
+  #         https://myaccount.google.com/signinoptions/two-step-verification
+  # STEP 2: Generate App Password at:
+  #         https://myaccount.google.com/apppasswords  → type "Optivio" → Create
+  # STEP 3: Paste your Gmail and the 16-char app password below (remove spaces)
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: optilytics@gmail.com # ← your Gmail address
+    password: jlrgjqlhswmmsefv
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+jwt:
+  secret: 4578b9f029c11812328ffdb64b15b3c3e2e54ea5336cfc3c4349ab9c1b3f9bf3
+  expiration: 86400000 # 24 hours in ms
+
+google:
+  client-id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com" # TODO: Provide actual Google Client ID from https://console.cloud.google.com/apis/credentials

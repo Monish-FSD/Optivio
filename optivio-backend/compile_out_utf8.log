@@ -1,0 +1,68 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.optivio:optivio-backend >---------------------
+[INFO] Building optivio-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ optivio-backend ---
+[INFO] Deleting D:\Complete Set\Final Year Project\Optivio\optivio-backend\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ optivio-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ optivio-backend ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 43 source files with javac [debug release 17] to target\classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[26,13] cors() in org.springframework.security.config.annotation.web.builders.HttpSecurity has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[26,20] and() in org.springframework.security.config.annotation.SecurityConfigurerAdapter has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[27,13] csrf() in org.springframework.security.config.annotation.web.builders.HttpSecurity has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[28,13] authorizeHttpRequests() in org.springframework.security.config.annotation.web.builders.HttpSecurity has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[31,17] and() in org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer.AuthorizationManagerRequestMatcherRegistry has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[32,13] sessionManagement() in org.springframework.security.config.annotation.web.builders.HttpSecurity has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[34,17] and() in org.springframework.security.config.annotation.SecurityConfigurerAdapter has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[35,13] headers() in org.springframework.security.config.annotation.web.builders.HttpSecurity has been deprecated and marked for removal
+[WARNING] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/config/SecurityConfig.java:[35,23] frameOptions() in org.springframework.security.config.annotation.web.configurers.HeadersConfigurer has been deprecated and marked for removal
+[INFO] 9 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/service/SalesService.java:[4,30] cannot find symbol
+  symbol:   class SalesRepository
+  location: package com.optivio.repository
+[ERROR] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/service/SalesService.java:[12,19] cannot find symbol
+  symbol:   class SalesRepository
+  location: class com.optivio.service.SalesService
+[ERROR] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/service/SalesService.java:[14,25] cannot find symbol
+  symbol:   class SalesRepository
+  location: class com.optivio.service.SalesService
+[INFO] 3 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.708 s
+[INFO] Finished at: 2026-03-26T13:58:37+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project optivio-backend: Compilation failure: Compilation failure: 
+[ERROR] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/service/SalesService.java:[4,30] cannot find symbol
+[ERROR]   symbol:   class SalesRepository
+[ERROR]   location: package com.optivio.repository
+[ERROR] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/service/SalesService.java:[12,19] cannot find symbol
+[ERROR]   symbol:   class SalesRepository
+[ERROR]   location: class com.optivio.service.SalesService
+[ERROR] /D:/Complete Set/Final Year Project/Optivio/optivio-backend/src/main/java/com/optivio/service/SalesService.java:[14,25] cannot find symbol
+[ERROR]   symbol:   class SalesRepository
+[ERROR]   location: class com.optivio.service.SalesService
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "ai-based---business-analytics",
+  "private_key_id": "59a75f850195aeac2d8b1770bd46f7358cb72df0",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDUoFe4vuUj4Ybs\nQuG420UOoAyfXbY3kGBwA5o8n+MpuYDjpwma5XKgANVCDNXnt6334ZQlw9RYiahF\n0yv53jWVQeMtOyGbFCTDYQdG19dvP8SXTHGEgB+jUOLJE5tNQemCwVYyiZPWwGXY\nQFKEF3wFz26+G2VtxRcr8wamsCsP+/P77dhy84r1EydrlX4OBGhd1YvWN3l+gnw2\naPi2pd9KzuOsjOx0d3SIMRHTJDcKfCE9FnAI/d64OvW2rxkXOqL80VY3rcBPlC/s\n/QU1HIpR4P9Qx7E1WvYesiItlwYJQMIIkeCbNifb/rdFjZDCnLVjLFWN8eZ5f9Cs\nXNnInv7PAgMBAAECggEAN/a6EAjCo+aMziuuYKrp6rcKi3mtZ8OK9oCkPHey4T0P\npRvGhewFdwKxHtDlDjfExN0tUqFQBzu4PCSgSwSHIvF0G2gYaMptALXNpgJSlFf6\n5P28VS0p5qD4CAeulS+XiBBeITAf5uK+C6Smc1kBDkByO/xW/oTlG+673ey5cNub\noHWxF6BVYjmt707MQqsqYYqzl2AB+IXezqhCugUC2e2SWpi30FA0ZfRgK0wPsl6g\nX4Rdxi3e/z17G8lktvkeEzpWVqMdxAWR757AAXlQ+AcgQeDsgaXZf2gBNh6ABJj8\nPr5ayQTAjlk33rSmLdS9nVk27OrODCjCyV0qnP4f5QKBgQDswX6It2vOrjxesPNW\nwE2PSTZaUxzymNK0ic/ZjEUI0Nf/ut5G1DU4ZLVmuFGIxYCNc/tOdOwnmtakIhyt\ndYgQ2sd1tmwe5hW8s53paY3pMCgAjpiUCROGmZy/yp7olrRbgVDF2yFFNPeCTBeP\n08iWp9fK1wZu5EP6ORTcmhao+wKBgQDl6MCpY8iqK3ijRUCeDe2+f0pWhF0XVj5D\nfCQnb2wru0QYuT+KhLiRCqozVdPQ8GgL765/gagiPE5XZOFd/qY3CKHPklqYM4E5\n2nXjPXq4lxsvu9oGVOLdBTxRZjOPBE8y0aDpAzbewzq7TxnIh6uAQhTr+wWSruOn\nOXBmwiNBPQKBgAEqtvfvh31+SFfjIV/lFLzHDJiHXlYnwKoZH8gfs9tmRBpDjoLk\n2tpLTMWT1PsKliacUrnBQ8SyM6qdbGzCbog+u8rtujywv5ytefLDjWp/zUKrcT8R\niGIacbZURlI5I+xrh71h5hkUOMAQpfEUhyGO9DZQtvxm7ZrXGy43KDNvAoGBAMJ8\n8v5Yexf5TkRQASmzfrr301r8/gMP4fwUuEDj8Q3NjP2dODNlsvx/mRt0L4tA08PF\nLkiO1jyf52Xm4P8yvEkx9DA0Do9Sgq7+L1vcVkRxD36B2x4gEQoHs87oNhV1/8lt\nrEFxhqlLXhO2Bomsu1f0jt5Rq5U6fTqpTHyhHlHBAoGAdVWMMWU8TJeTK/nlgsuU\nHvTmL16uk6nHlxeuvbI91JkHYBV1A4RynnbFTZjD6KbagX0kHfQtR6fblLIzzlJu\nnNg6IP4QjUYNessrQpkbc1Yn17Dz+Px76b3sK7CdSFHJpvvGAj1hD9E0keQRgK/Q\nt9p3cxsu2K9E/FUxCcEX/C8=\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@ai-based---business-analytics.iam.gserviceaccount.com",
+  "client_id": "106783494721265568591",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40ai-based---business-analytics.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
