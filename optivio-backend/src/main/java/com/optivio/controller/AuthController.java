@@ -75,7 +75,8 @@ public class AuthController {
     public ResponseEntity<?> googleLogin(@RequestBody Map<String, String> request) {
         try {
             String idToken = request.get("idToken");
-            AuthResponse response = authService.googleLogin(idToken);
+            String expectedRole = request.get("expectedRole");
+            AuthResponse response = authService.googleLogin(idToken, expectedRole);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

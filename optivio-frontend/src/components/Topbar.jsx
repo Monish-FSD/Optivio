@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
 import { alerts as mockAlerts } from '../data/mockData';
 
 const titles = {
@@ -9,20 +10,37 @@ const titles = {
   '/prediction': { title: '🤖 Sales Prediction', sub: 'ML-powered forecasting' },
   '/demand': { title: '📦 Demand Forecasting', sub: 'Product demand intelligence' },
   '/insights': { title: '🧠 Automated Insights', sub: 'AI-generated business insights' },
-  '/chatbot': { title: '💬 AI Chatbot', sub: 'Ask anything about your data' },
+
   '/alerts': { title: '⚠️ Alert System', sub: 'Real-time notifications' },
   '/customers': { title: '👥 Customer Analytics', sub: 'Customer behaviour analysis' },
   '/inventory': { title: '📦 Inventory Analytics', sub: 'Stock management insights' },
   '/whatif': { title: '🧪 What-if Analysis', sub: 'Simulation & scenario modeling' },
   '/health': { title: '📈 Business Health Score', sub: 'Overall business performance' },
   '/admin': { title: '🛡️ Admin Panel', sub: 'User management' },
+  '/stock': { title: '📦 Stock Management', sub: 'Import & track live inventory' },
+  '/shop': { title: '🛒 Shop', sub: 'Browse and purchase products' },
+  '/customer-orders': { title: '👥 Customer Orders', sub: 'Purchase history & spending' },
   '/settings': { title: '⚙️ Settings', sub: 'Preferences & Configurations' },
 };
 
 export default function Topbar({ onMenuClick }) {
   const { analyzedData, inventoryData } = useData();
   const location = useLocation();
-  const { title, sub } = titles[location.pathname] || { title: 'Optivio', sub: '' };
+  const { user } = useAuth();
+  const isAdmin = user?.role?.toLowerCase() === 'admin';
+
+  const titlesAdmin = {
+    '/dashboard': { title: '📊 Smart Dashboard', sub: 'Real-time sales overview' },
+    ...titles
+  };
+  const titlesCustomer = {
+    '/dashboard': { title: '🏠 My Dashboard', sub: 'Products & your orders' },
+    '/shop':     { title: '🛒 Shop', sub: 'Browse and purchase products' },
+    '/settings': { title: '⚙️ Settings', sub: 'Preferences & Configurations' },
+  };
+
+  const pageMap = isAdmin ? titlesAdmin : titlesCustomer;
+  const { title, sub } = pageMap[location.pathname] || { title: 'Optivio', sub: '' };
   const [showNotif, setShowNotif] = useState(false);
   const navigate = useNavigate();
   const [theme, setTheme] = useState(localStorage.getItem('optivio_theme') || 'light');

@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
   /**
    * LOGIN — verifies email + password against the Spring Boot backend (SQL DB).
    */
-  const login = async (email, password) => {
+  const login = async (email, password, expectedRole) => {
     try {
       const res = await fetch(`${API}/login`, {
         method: 'POST',
@@ -32,6 +32,15 @@ export function AuthProvider({ children }) {
         if (data.requiresEmailVerification || data.requires2FA) {
           return { success: true, ...data };
         }
+        
+        // ── Portal-role mismatch check BEFORE setting session ──
+        const returnedRole = (data.role || '').toLowerCase();
+        if (expectedRole && returnedRole && expectedRole !== returnedRole) {
+          const properPortal = returnedRole === 'admin' ? 'Admin Portal' : 'Customer Portal';
+          return { success: false, error: `❌ Wrong portal. Please use the ${properPortal} to sign in.` };
+        }
+
+        // Validation passed, set session
         const session = { email, name: data.name, role: data.role, token: data.token };
         setUser(session);
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -43,6 +52,12 @@ export function AuthProvider({ children }) {
       console.error('Login network error:', e);
       return { success: false, error: 'Cannot connect to server.' };
     }
+  };
+
+  // Helper: log out without confirm (used internally for portal mismatch)
+  const silentLogout = () => {
+    setUser(null);
+    localStorage.removeItem(SESSION_KEY);
   };
 
   // verifyEmail removed - no longer required
@@ -95,15 +110,22 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const googleLogin = async (idToken) => {
+  const googleLogin = async (idToken, expectedRole) => {
     try {
       const res = await fetch(`${API}/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken })
+        body: JSON.stringify({ idToken, expectedRole })
       });
       const data = await res.json();
       if (res.ok) {
+        // ── Portal-role mismatch check BEFORE setting session ──
+        const returnedRole = (data.role || '').toLowerCase();
+        if (expectedRole && returnedRole && expectedRole !== returnedRole) {
+          const properPortal = returnedRole === 'admin' ? 'Admin Portal' : 'Customer Portal';
+          return { success: false, error: `❌ Wrong portal. Please use the ${properPortal} to sign in.` };
+        }
+
         const session = { 
           email: data.email, 
           name: data.name, 
@@ -151,9 +173,15 @@ export function AuthProvider({ children }) {
       const res = await fetch('http://localhost:8080/api/users/profile', {
         headers: { 'Authorization': `Bearer ${user.token}` }
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        return await res.json();
+      } else if (res.status === 401 || res.status === 403) {
+        // Token is invalid/expired -> force logout to break endless redirect loop
+        console.warn('Session expired. Logging out automatically.');
+        silentLogout();
+      }
     } catch (e) {
-      console.error(e);
+      console.error('Failed to fetch profile:', e);
     }
   };
 
@@ -163,7 +191,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, googleLogin, signup, logout, verify2FA, updateProfile, fetchProfile }}>
+    <AuthContext.Provider value={{ user, loading, login, googleLogin, signup, logout, silentLogout, verify2FA, updateProfile, fetchProfile }}>
       {children}
     </AuthContext.Provider>
   );

@@ -146,7 +146,7 @@ public class AuthService {
      * 3. If exists, log in.
      * 4. If not, create a new user (role: USER) and log in.
      */
-    public AuthResponse googleLogin(String idTokenString) {
+    public AuthResponse googleLogin(String idTokenString, String expectedRole) {
         try {
             if (FirebaseApp.getApps().isEmpty()) {
                 throw new RuntimeException("Firebase Admin is not initialized. Check backend console logs!");
@@ -178,7 +178,13 @@ public class AuthService {
                 user.setName(name != null ? name : email.split("@")[0]);
                 user.setEmail(email);
                 user.setPassword(passwordEncoder.encode("FIREBASE_OAUTH_PWD_" + Math.random()));
-                user.setRole("USER");
+                
+                String roleToSet = "USER";
+                if (expectedRole != null && expectedRole.equalsIgnoreCase("admin")) {
+                    roleToSet = "ADMIN";
+                }
+                user.setRole(roleToSet);
+                
                 user.setEmailVerified(true);
                 user.setProfilePicture(pictureUrl);
                 userRepository.save(user);

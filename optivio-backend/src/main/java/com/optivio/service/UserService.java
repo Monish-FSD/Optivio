@@ -4,6 +4,7 @@ import com.optivio.dto.UserUpdateRequest;
 import com.optivio.entity.User;
 import com.optivio.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -30,5 +31,10 @@ public class UserService {
     public User getProfile(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    /** Admin: fetch all registered users from DB */
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
 }
