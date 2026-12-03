@@ -51,3 +51,7 @@ jwt:
 
 google:
   client-id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com" # TODO: Provide actual Google Client ID from https://console.cloud.google.com/apis/credentials
+
+razorpay:
+  key-id: rzp_test_SbdedwYidJ3Rne # ← Paste your Razorpay Test Key ID
+  key-secret: mHPKywKwSzgq7K0MKscExUNy # ← Paste your Razorpay Test Key Secret

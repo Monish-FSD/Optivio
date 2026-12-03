@@ -1,29 +1,38 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 
-const USERS_KEY = 'optivio_users';
+const API = 'http://localhost:8080/api/users';
 
 export default function AdminPanel() {
   const { user } = useAuth();
-  const [users, setUsers] = useState(() => {
-    const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-    return all.map(u => { const { password, ...rest } = u; return rest; });
-  });
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', role: 'user' });
-  const [msg, setMsg] = useState('');
+  const [users, setUsers]     = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch]   = useState('');
+  const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'admin' | 'user'
+  const [msg, setMsg]         = useState({ text: '', type: '' });
 
-  const deleteUser = (id) => {
-    const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-    const updated = all.filter(u => u.id !== id);
-    localStorage.setItem(USERS_KEY, JSON.stringify(updated));
-    setUsers(updated.map(u => { const { password, ...rest } = u; return rest; }));
-    setMsg('✅ User deleted successfully');
-    setTimeout(() => setMsg(''), 3000);
-  };
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API}/all`, {
+        headers: { Authorization: `Bearer ${user.token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUsers(data);
+      } else {
+        setMsg({ text: '❌ Failed to load users from database.', type: 'error' });
+      }
+    } catch {
+      setMsg({ text: '❌ Cannot connect to backend.', type: 'error' });
+    }
+    setLoading(false);
+  }, [user.token]);
 
-  if (user?.role !== 'admin') {
+  useEffect(() => { fetchUsers(); }, [fetchUsers]);
+
+  if (user?.role?.toLowerCase() !== 'admin') {
     return (
       <div style={{ textAlign: 'center', padding: 60 }}>
         <div style={{ fontSize: 64, marginBottom: 16 }}>🔒</div>
@@ -33,13 +42,26 @@ export default function AdminPanel() {
     );
   }
 
+  const admins    = users.filter(u => u.role?.toUpperCase() === 'ADMIN');
+  const customers = users.filter(u => u.role?.toUpperCase() !== 'ADMIN');
+
+  const filtered = users.filter(u => {
+    const matchSearch = u.name?.toLowerCase().includes(search.toLowerCase()) ||
+                        u.email?.toLowerCase().includes(search.toLowerCase());
+    const matchRole = roleFilter === 'all' ||
+                      (roleFilter === 'admin'    && u.role?.toUpperCase() === 'ADMIN') ||
+                      (roleFilter === 'customer' && u.role?.toUpperCase() !== 'ADMIN');
+    return matchSearch && matchRole;
+  });
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Stats */}
       <motion.div className="grid-3" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         {[
-          { label: 'Total Users', value: users.length, icon: '👥', color: 'purple' },
-          { label: 'Admins', value: users.filter(u => u.role === 'admin').length, icon: '🛡️', color: 'orange' },
-          { label: 'Regular Users', value: users.filter(u => u.role === 'user').length, icon: '👤', color: 'cyan' },
+          { label: 'Total Users',   value: users.length,     icon: '👥', color: 'purple' },
+          { label: 'Admins',        value: admins.length,    icon: '🛡️', color: 'orange' },
+          { label: 'Customers',     value: customers.length, icon: '🛒', color: 'cyan'   },
         ].map(s => (
           <div key={s.label} className={`card stat-card ${s.color}`}>
             <div className={`stat-icon ${s.color}`}>{s.icon}</div>
@@ -49,74 +71,142 @@ export default function AdminPanel() {
         ))}
       </motion.div>
 
-      <motion.div className="card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-        <div className="card-header">
-          <div className="card-title">👥 User Management</div>
-          <button className="btn btn-primary btn-sm" onClick={() => setShowForm(!showForm)}>{showForm ? '✕ Cancel' : '+ Add User'}</button>
+      {/* Notification */}
+      {msg.text && (
+        <div style={{
+          padding: '12px 16px', borderRadius: 10, fontSize: 13,
+          background: msg.type === 'error' ? 'rgba(239,68,68,0.1)' : 'rgba(13,148,136,0.1)',
+          border: `1px solid ${msg.type === 'error' ? 'rgba(239,68,68,0.3)' : 'rgba(13,148,136,0.3)'}`,
+          color: msg.type === 'error' ? '#ef4444' : 'var(--accent-green)',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+        }}>
+          {msg.text}
+          <button onClick={() => setMsg({ text: '', type: '' })} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontSize: 16 }}>✕</button>
+        </div>
+      )}
+
+      {/* User list */}
+      <motion.div className="card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <div className="card-header" style={{ flexWrap: 'wrap', gap: 10 }}>
+          <div className="card-title">
+            👥 All Users
+            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 400, marginLeft: 8 }}>
+              (from MySQL database)
+            </span>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {/* Role filter tabs */}
+            <div className="tab-group" style={{ width: 'auto' }}>
+              {[
+                { key: 'all',      label: '🌐 All' },
+                { key: 'admin',    label: '🛡️ Admins' },
+                { key: 'customer', label: '🛒 Customers' },
+              ].map(f => (
+                <button
+                  key={f.key}
+                  className={`tab-btn ${roleFilter === f.key ? 'active' : ''}`}
+                  onClick={() => setRoleFilter(f.key)}
+                  style={{ fontSize: 12, padding: '6px 12px' }}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <input
+              className="form-control"
+              placeholder="🔍 Search users..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{ width: 200 }}
+            />
+            <button className="btn btn-secondary btn-sm" onClick={fetchUsers} title="Refresh from DB">
+              🔄 Refresh
+            </button>
+          </div>
         </div>
 
-        {msg && <div style={{ padding: '10px 14px', background: 'rgba(13,148,136,0.1)', borderRadius: 8, border: '1px solid rgba(13,148,136,0.3)', color: 'var(--accent-green)', fontSize: 13, marginBottom: 12 }}>{msg}</div>}
-
-        {showForm && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} style={{ background: 'var(--glass)', borderRadius: 12, padding: 16, marginBottom: 16, border: '1px solid var(--border)' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label">Name</label>
-                <input className="form-control" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Full name" />
-              </div>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label">Email</label>
-                <input className="form-control" type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="email@company.com" />
-              </div>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label">Role</label>
-                <select className="form-control" value={form.role} onChange={e => setForm({...form, role: e.target.value})}>
-                  <option value="user">User</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-              <button className="btn btn-primary btn-sm" onClick={() => {
-                if (!form.name || !form.email) return;
-                const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-                const newUser = { id: Date.now(), ...form, password: 'Pass@123' };
-                all.push(newUser);
-                localStorage.setItem(USERS_KEY, JSON.stringify(all));
-                setUsers([...users, { id: newUser.id, name: form.name, email: form.email, role: form.role }]);
-                setForm({ name: '', email: '', role: 'user' });
-                setShowForm(false);
-                setMsg('✅ User added! Default password: Pass@123');
-                setTimeout(() => setMsg(''), 4000);
-              }}>Add User</button>
-            </div>
-          </motion.div>
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 32, marginBottom: 10 }}>⏳</div>
+            <div>Loading users from database...</div>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
+            No users found.
+          </div>
+        ) : (
+          <div className="table-wrapper">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>Company</th>
+                  <th>Phone</th>
+                  <th>Role (DB)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((u, i) => {
+                  const isAdmin = u.role?.toUpperCase() === 'ADMIN';
+                  const isSelf  = u.email === user.email;
+                  return (
+                    <motion.tr
+                      key={u.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: i * 0.04 }}
+                    >
+                      <td style={{ color: 'var(--text-muted)', fontSize: 13 }}>{i + 1}</td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <div style={{
+                            width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
+                            background: isAdmin
+                              ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+                              : 'linear-gradient(135deg, #0d9488, #0891b2)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            fontSize: 14, fontWeight: 700, color: '#fff',
+                            boxShadow: isAdmin ? '0 0 12px rgba(59,130,246,0.4)' : '0 0 12px rgba(13,148,136,0.4)'
+                          }}>
+                            {u.name?.[0]?.toUpperCase() || '?'}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>
+                              {u.name}
+                              {isSelf && <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 6 }}>(you)</span>}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{u.email}</td>
+                      <td style={{ color: 'var(--text-muted)', fontSize: 13 }}>{u.company || '—'}</td>
+                      <td style={{ color: 'var(--text-muted)', fontSize: 13 }}>{u.phone || '—'}</td>
+                      <td>
+                        <span style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 6,
+                          padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700,
+                          background: isAdmin
+                            ? 'rgba(59,130,246,0.15)' : 'rgba(13,148,136,0.15)',
+                          color: isAdmin ? 'var(--accent-primary)' : '#0d9488',
+                          border: `1px solid ${isAdmin ? 'rgba(59,130,246,0.3)' : 'rgba(13,148,136,0.3)'}`,
+                        }}>
+                          {isAdmin ? '🛡️ ADMIN' : '🛒 CUSTOMER'}
+                        </span>
+                      </td>
+                    </motion.tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
-        <div className="table-wrapper">
-          <table className="data-table">
-            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
-            <tbody>
-              {users.map((u, i) => (
-                <tr key={u.id}>
-                  <td>{i+1}</td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 32, height: 32, borderRadius: '50%', background: u.role === 'admin' ? 'linear-gradient(135deg,#64748b,#334155)' : 'linear-gradient(135deg,#3b82f6,#60a5fa)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: 'white', flexShrink: 0 }}>{u.name[0]}</div>
-                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{u.name}</span>
-                    </div>
-                  </td>
-                  <td>{u.email}</td>
-                  <td><span className={`tag ${u.role === 'admin' ? 'tag-orange' : 'tag-purple'}`}>{u.role === 'admin' ? '🛡️ Admin' : '👤 User'}</span></td>
-                  <td>
-                    <button className="btn btn-danger btn-sm" disabled={u.id === user.id} onClick={() => deleteUser(u.id)} style={{ opacity: u.id === user.id ? 0.5 : 1 }}>
-                      {u.id === user.id ? '(You)' : '🗑 Delete'}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {/* Footer note */}
+        <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span>🗄️</span>
+          <span>Data fetched live from <strong>MySQL</strong> · {users.length} total users registered</span>
         </div>
       </motion.div>
     </div>
